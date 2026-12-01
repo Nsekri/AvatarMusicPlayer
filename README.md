@@ -2,6 +2,22 @@
 
 现代化 VRChat Avatar 3.0 悬浮毛玻璃音乐播放器插件，支持 **Modular Avatar 非破坏式安装**、**封面自动取色主题**、**BC4/BC7 硬件压缩高清双语歌词**、**模型手指上下滑动歌单**、**多人触控与防误触锁定**、**全格式音频元数据自动解析** 以及 **VRChat 音频/贴图体积优化**。
 
+<p align="center">
+  <img src="docs/images/preview-lyrics-dark.png" alt="Avatar Music Player - DarkGlass 双语歌词主界面" width="880" />
+</p>
+
+---
+
+## 效果预览
+
+| 深色毛玻璃 · 同步双语歌词 (`DarkGlass`) | 手指上下滑动歌单 + 发光滚动条 |
+| :---: | :---: |
+| ![DarkGlass 同步双语歌词](docs/images/preview-lyrics-dark.png) | ![手指上下滑动歌曲列表](docs/images/preview-playlist.png) |
+
+| 浅色毛玻璃 · 封面自动取色 (`LightGlass`) | 赛博霓虹 · 双色渐变光效 (`CyberNeon`) |
+| :---: | :---: |
+| ![LightGlass 浅色毛玻璃](docs/images/preview-theme-light.png) | ![CyberNeon 赛博霓虹](docs/images/preview-theme-cyber.png) |
+
 ---
 
 ## 核心特性
