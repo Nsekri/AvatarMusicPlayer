@@ -181,7 +181,7 @@ namespace MusicPlayer.Editor
             tabs.AddToClassList("mp-tabs");
             _tabTrackBtn = new Button(() => { _activeTab = 0; RefreshRightPane(); }) { text = "曲目详情 & 歌词编辑" };
             _tabTrackBtn.AddToClassList("mp-tab");
-            _tabSettingsBtn = new Button(() => { _activeTab = 1; RefreshRightPane(); }) { text = "主题 · 音频压缩 & 预览" };
+            _tabSettingsBtn = new Button(() => { _activeTab = 1; RefreshRightPane(); }) { text = "主题 · 体积优化 & 预览" };
             _tabSettingsBtn.AddToClassList("mp-tab");
             tabs.Add(_tabTrackBtn);
             tabs.Add(_tabSettingsBtn);
@@ -1177,6 +1177,66 @@ namespace MusicPlayer.Editor
             compNowBtn.style.marginLeft = 0;
             compNowBtn.style.marginTop = 6;
             _detailContainer.Add(compNowBtn);
+
+            // Texture Atlas Quality & VRAM Optimization Section (BC4 + BC7 GPU Block Compression)
+            var texStats = AtlasTextureBaker.GetGeneratedTextureStats(_target);
+            string texSummaryStr = texStats.totalVramBytes > 0
+                ? $"显存 {AudioCompressor.FormatBytes(texStats.totalVramBytes)} · 磁盘 {AudioCompressor.FormatBytes(texStats.totalDiskBytes)} · {texStats.formatSummary}"
+                : "尚未构建贴图";
+            var atlasHeader = new Label($"贴图分辨率与显存优化（BC4/BC7 硬件压缩 · {texSummaryStr}）")
+            {
+                style = { marginTop = 12, marginBottom = 4, unityFontStyleAndWeight = FontStyle.Bold, color = new Color(0.68f, 0.80f, 1.0f), whiteSpace = WhiteSpace.Normal }
+            };
+            _detailContainer.Add(atlasHeader);
+
+            var lyricsResChoices = new List<string>
+            {
+                "1024 × 1024（轻量推荐 · BC4 约 0.67 MB/曲）",
+                "2048 × 2048（超清细腻 · BC4 约 2.67 MB/曲）"
+            };
+            int[] lyricsResValues = { 1024, 2048 };
+            int curLyricsResIdx = s.lyricsAtlasSize >= 1536 ? 1 : 0;
+            var lyricsResDropdown = new PopupField<string>("歌词贴图分辨率", lyricsResChoices, curLyricsResIdx);
+            lyricsResDropdown.RegisterValueChangedCallback(e =>
+            {
+                int idx = lyricsResChoices.IndexOf(e.newValue);
+                if (idx >= 0)
+                {
+                    Undo.RecordObject(_target, "Edit Lyrics Atlas Resolution");
+                    s.lyricsAtlasSize = lyricsResValues[idx];
+                    EditorUtility.SetDirty(_target);
+                    SetStatus($"已切换歌词分辨率为 {s.lyricsAtlasSize}×{s.lyricsAtlasSize}（BC4），点击「重新烘焙压缩贴图」或「一键构建/更新」立即生效。");
+                }
+            });
+            _detailContainer.Add(lyricsResDropdown);
+
+            var coverResChoices = new List<string>
+            {
+                "256 × 256（省显存 · BC7 约 0.09 MB/曲）",
+                "512 × 512（高清推荐 · BC7 约 0.33 MB/曲）"
+            };
+            int[] coverResValues = { 256, 512 };
+            int curCoverResIdx = s.coverResolution >= 384 ? 1 : 0;
+            var coverResDropdown = new PopupField<string>("专辑封面分辨率", coverResChoices, curCoverResIdx);
+            coverResDropdown.RegisterValueChangedCallback(e =>
+            {
+                int idx = coverResChoices.IndexOf(e.newValue);
+                if (idx >= 0)
+                {
+                    Undo.RecordObject(_target, "Edit Cover Atlas Resolution");
+                    s.coverResolution = coverResValues[idx];
+                    EditorUtility.SetDirty(_target);
+                    SetStatus($"已切换封面分辨率为 {s.coverResolution}×{s.coverResolution}（BC7），点击「重新烘焙压缩贴图」或「一键构建/更新」立即生效。");
+                }
+            });
+            _detailContainer.Add(coverResDropdown);
+
+            var rebakeAtlasBtn = new Button(OnBuildClicked) { text = "🖼 立即重新烘焙压缩贴图并同步" };
+            rebakeAtlasBtn.AddToClassList("mp-btn");
+            rebakeAtlasBtn.AddToClassList("mp-btn-primary");
+            rebakeAtlasBtn.style.marginLeft = 0;
+            rebakeAtlasBtn.style.marginTop = 6;
+            _detailContainer.Add(rebakeAtlasBtn);
 
             // Live Scene View Preview Controls
             var prevHeader = new Label("Scene 视图实时预览控制（无需进入 Play Mode）") { style = { marginTop = 12, marginBottom = 4, unityFontStyleAndWeight = FontStyle.Bold, color = new Color(0.56f, 0.78f, 1f) } };

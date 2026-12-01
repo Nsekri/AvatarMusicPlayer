@@ -44,7 +44,7 @@ namespace MusicPlayer
         public string ComputeConfigHash()
         {
             var sb = new StringBuilder(512);
-            sb.Append("v2|");
+            sb.Append("v3|");
             sb.Append((int)settings.themePreset).Append('|');
             sb.Append(settings.autoThemeFromCover).Append('|');
             sb.Append(settings.customThemeColor.ToString("F3")).Append('|');

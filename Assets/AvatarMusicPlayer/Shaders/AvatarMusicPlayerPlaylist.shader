@@ -165,17 +165,17 @@ Shader "AvatarMusicPlayer/Playlist"
                             cardBg = lerp(cardBg, covTex, covMask);
                         }
 
-                        // 2K Song Title + Artist sampled from _TitleArray (refined compact scale!)
+                        // Song Title + Artist sampled from BC4 _TitleArray (single-channel Red mask)
                         float2 tMin = float2(0.186, cy - 0.070);
                         float2 tMax = float2(0.778, cy + 0.070);
                         if (uv.x >= tMin.x && uv.x <= tMax.x && uv.y >= tMin.y && uv.y <= tMax.y)
                         {
                             float2 tUV = (uv - tMin) / (tMax - tMin);
-                            float4 tSamp = UNITY_SAMPLE_TEX2DARRAY(_TitleArray, float3(tUV, (float)trackIdx));
+                            float tAlpha = UNITY_SAMPLE_TEX2DARRAY(_TitleArray, float3(tUV, (float)trackIdx)).r;
                             float edgeClean = smoothstep(0.005, 0.018, tUV.x) * smoothstep(0.995, 0.982, tUV.x)
                                             * smoothstep(0.01, 0.03, tUV.y) * smoothstep(0.99, 0.97, tUV.y);
-                            float3 tCol = isLight ? float3(0.08, 0.10, 0.16) : (isCurrent ? float3(1.0, 1.0, 1.0) : tSamp.rgb * 0.92);
-                            cardBg = lerp(cardBg, tCol, tSamp.a * edgeClean);
+                            float3 tCol = isLight ? float3(0.08, 0.10, 0.16) : (isCurrent ? float3(1.0, 1.0, 1.0) : float3(0.92, 0.92, 0.92));
+                            cardBg = lerp(cardBg, tCol, tAlpha * edgeClean);
                         }
 
                         // Animated 3-bar equalizer on currently playing song

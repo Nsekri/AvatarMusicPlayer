@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,6 +8,16 @@ using Object = UnityEngine.Object;
 
 namespace MusicPlayer.Editor
 {
+    public struct GeneratedTextureStats
+    {
+        public long totalDiskBytes;
+        public long totalVramBytes;
+        public int lyricsWidth;
+        public int coverWidth;
+        public int sliceCount;
+        public string formatSummary;
+    }
+
     public struct BakedTrackAtlases
     {
         public Texture2DArray coverArray;
@@ -32,16 +43,16 @@ namespace MusicPlayer.Editor
             int coverSize = Mathf.Clamp(Mathf.ClosestPowerOfTwo(settings.coverResolution), 128, 1024);
             int titleW = 2048;
             int titleH = 512;
-            int lyricsSize = Mathf.Clamp(Mathf.ClosestPowerOfTwo(settings.lyricsAtlasSize), 1024, 2048);
+            int lyricsSize = settings.lyricsAtlasSize >= 1536 ? 2048 : 1024;
 
-            var coverArray = new Texture2DArray(coverSize, coverSize, count, TextureFormat.RGBA32, true, false)
+            var coverArray = new Texture2DArray(coverSize, coverSize, count, TextureFormat.BC7, true, false)
             {
                 name = "MusicPlayer_CoverArray",
                 wrapMode = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Trilinear,
                 anisoLevel = 16
             };
-            var titleArray = new Texture2DArray(titleW, titleH, count, TextureFormat.RGBA32, true, false)
+            var titleArray = new Texture2DArray(titleW, titleH, count, TextureFormat.BC4, true, true)
             {
                 name = "MusicPlayer_TitleArray",
                 wrapMode = TextureWrapMode.Clamp,
@@ -49,7 +60,7 @@ namespace MusicPlayer.Editor
                 anisoLevel = 16,
                 mipMapBias = -0.85f
             };
-            var lyricsArray = new Texture2DArray(lyricsSize, lyricsSize, count, TextureFormat.RGBA32, true, false)
+            var lyricsArray = new Texture2DArray(lyricsSize, lyricsSize, count, TextureFormat.BC4, true, true)
             {
                 name = "MusicPlayer_LyricsArray",
                 wrapMode = TextureWrapMode.Clamp,
@@ -75,9 +86,8 @@ namespace MusicPlayer.Editor
                         ? track.artist
                         : (tracks == null || tracks.Count == 0 ? "使用「音乐导入工具」添加音乐" : "Unknown Artist");
 
-                    // 1. Cover slice + automatic vibrant theme color sampling
-                    Texture2D coverTex = RenderCoverTexture(track?.cover, coverSize, i);
-                    coverArray.SetPixels32(coverTex.GetPixels32(), i);
+                    // 1. Cover slice + automatic vibrant theme color sampling (extract before BC7 compression)
+                    Texture2D coverTex = RenderCoverTexture(track?.cover, coverSize, i, mipChain: true);
 
                     Color accent;
                     if (settings.autoThemeFromCover && (track == null || track.autoAccentColor))
@@ -94,26 +104,28 @@ namespace MusicPlayer.Editor
                         accent = settings.customThemeColor;
                     }
                     resolvedAccents.Add(accent);
+
+                    CompressAndCopySlice(coverTex, coverArray, i, TextureFormat.BC7, TextureCompressionQuality.Normal);
                     Object.DestroyImmediate(coverTex);
 
-                    // 2. Title + Artist slice
+                    // 2. Title + Artist slice (monochrome BC4, 4 bpp)
                     Texture2D titleTex = renderer.RenderTitleBanner(title, artist, titleW, titleH);
-                    titleArray.SetPixels32(titleTex.GetPixels32(), i);
+                    CompressAndCopySlice(titleTex, titleArray, i, TextureFormat.BC4, TextureCompressionQuality.Best);
                     Object.DestroyImmediate(titleTex);
 
-                    // 3. Lyrics slice
+                    // 3. Lyrics slice (monochrome BC4, 4 bpp, selectable 1024 / 2048)
                     var lrcRes = LrcParser.Parse(track != null ? track.GetEffectiveLrcText() : string.Empty, track != null ? track.lyricOffset : 0f);
                     parsedLyrics.Add(lrcRes.lines);
 
                     Texture2D lyricsTex = renderer.RenderLyricsSheet(lrcRes.lines, lyricsSize);
-                    lyricsArray.SetPixels32(lyricsTex.GetPixels32(), i);
+                    CompressAndCopySlice(lyricsTex, lyricsArray, i, TextureFormat.BC4, TextureCompressionQuality.Best);
                     Object.DestroyImmediate(lyricsTex);
                 }
             }
 
-            coverArray.Apply(true, false);
-            titleArray.Apply(true, false);
-            lyricsArray.Apply(true, false);
+            coverArray.Apply(false, true);
+            titleArray.Apply(false, true);
+            lyricsArray.Apply(false, true);
 
             var savedCover = SaveOrReplaceAsset(coverArray, texDir + "/CoverArray.asset");
             var savedTitle = SaveOrReplaceAsset(titleArray, texDir + "/TitleArray.asset");
@@ -127,6 +139,86 @@ namespace MusicPlayer.Editor
                 parsedLyricsPerTrack = parsedLyrics,
                 resolvedAccentColors = resolvedAccents
             };
+        }
+
+        private static void CompressAndCopySlice(
+            Texture2D sourceRgbaWithMips,
+            Texture2DArray targetArray,
+            int sliceIndex,
+            TextureFormat targetFormat,
+            TextureCompressionQuality quality)
+        {
+            EditorUtility.CompressTexture(sourceRgbaWithMips, targetFormat, quality);
+            int mipCount = Mathf.Min(sourceRgbaWithMips.mipmapCount, targetArray.mipmapCount);
+            for (int m = 0; m < mipCount; m++)
+            {
+                var mipData = sourceRgbaWithMips.GetPixelData<byte>(m);
+                targetArray.SetPixelData(mipData, m, sliceIndex);
+            }
+        }
+
+        public static GeneratedTextureStats GetGeneratedTextureStats(AvatarMusicPlayer player)
+        {
+            var stats = new GeneratedTextureStats();
+            if (player == null) return stats;
+
+            string folder = string.IsNullOrWhiteSpace(player.generatedAssetFolder)
+                ? "Assets/AvatarMusicPlayer/Generated"
+                : player.generatedAssetFolder.TrimEnd('/');
+            string texDir = folder + "/Textures";
+
+            var cover = player.coverArray != null ? player.coverArray : AssetDatabase.LoadAssetAtPath<Texture2DArray>(texDir + "/CoverArray.asset");
+            var title = player.titleArray != null ? player.titleArray : AssetDatabase.LoadAssetAtPath<Texture2DArray>(texDir + "/TitleArray.asset");
+            var lyrics = player.lyricsArray != null ? player.lyricsArray : AssetDatabase.LoadAssetAtPath<Texture2DArray>(texDir + "/LyricsArray.asset");
+
+            Texture2DArray[] arrays = { cover, title, lyrics };
+            foreach (var arr in arrays)
+            {
+                if (arr == null) continue;
+                stats.totalVramBytes += EstimateTextureArrayVramBytes(arr);
+                string assetPath = AssetDatabase.GetAssetPath(arr);
+                if (!string.IsNullOrEmpty(assetPath))
+                {
+                    string full = Path.GetFullPath(assetPath);
+                    if (File.Exists(full)) stats.totalDiskBytes += new FileInfo(full).Length;
+                }
+            }
+
+            if (lyrics != null)
+            {
+                stats.lyricsWidth = lyrics.width;
+                stats.sliceCount = lyrics.depth;
+            }
+            if (cover != null)
+            {
+                stats.coverWidth = cover.width;
+            }
+            stats.formatSummary = (cover != null && lyrics != null)
+                ? $"封面 {cover.width}px({cover.format}) · 歌词 {lyrics.width}px({lyrics.format})"
+                : "尚未构建贴图";
+            return stats;
+        }
+
+        private static long EstimateTextureArrayVramBytes(Texture2DArray arr)
+        {
+            if (arr == null) return 0;
+            var so = new SerializedObject(arr);
+            var dataSizeProp = so.FindProperty("m_DataSize");
+            if (dataSizeProp != null && dataSizeProp.intValue > 0)
+            {
+                return dataSizeProp.intValue;
+            }
+            double bpp = arr.format switch
+            {
+                TextureFormat.BC4 => 0.5,
+                TextureFormat.DXT1 => 0.5,
+                TextureFormat.BC7 => 1.0,
+                TextureFormat.DXT5 => 1.0,
+                TextureFormat.Alpha8 => 1.0,
+                _ => 4.0
+            };
+            double mipMul = arr.mipmapCount > 1 ? 1.333333 : 1.0;
+            return (long)(arr.width * (double)arr.height * arr.depth * bpp * mipMul);
         }
 
         /// <summary>
@@ -186,7 +278,7 @@ namespace MusicPlayer.Editor
             return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
-        private static Texture2D RenderCoverTexture(Texture2D source, int size, int seedIndex)
+        private static Texture2D RenderCoverTexture(Texture2D source, int size, int seedIndex, bool mipChain = false)
         {
             var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var prev = RenderTexture.active;
@@ -217,9 +309,9 @@ namespace MusicPlayer.Editor
             Graphics.Blit(src, rt, scale, offset);
             RenderTexture.active = rt;
 
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false, false);
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, mipChain, false);
             tex.ReadPixels(new Rect(0, 0, size, size), 0, 0);
-            tex.Apply();
+            tex.Apply(mipChain, false);
 
             RenderTexture.active = prev;
             RenderTexture.ReleaseTemporary(rt);
@@ -480,8 +572,10 @@ namespace MusicPlayer.Editor
                         float yMin = 1f - ((row + 1) / (float)rows);
 
                         var line = lines[idx];
-                        int padX = Mathf.RoundToInt(size * 0.012f);
-                        int padY = Mathf.RoundToInt(cellH * 0.09f);
+                        int padX = Mathf.Max(6, Mathf.RoundToInt(size * 0.012f));
+                        int padY = Mathf.Max(2, Mathf.RoundToInt(cellH * 0.08f));
+                        int minMainFont = size >= 2048 ? 16 : 10;
+                        int minSubFont = size >= 2048 ? 14 : 9;
                         bool hasTrans = !string.IsNullOrWhiteSpace(line.translation);
                         if (!hasTrans)
                         {
@@ -493,8 +587,8 @@ namespace MusicPlayer.Editor
                             txt.horizontalOverflow = HorizontalWrapMode.Wrap;
                             txt.verticalOverflow = VerticalWrapMode.Truncate;
                             txt.resizeTextForBestFit = true;
-                            txt.resizeTextMinSize = 16;
-                            txt.resizeTextMaxSize = Mathf.Max(22, Mathf.RoundToInt(cellH * 0.56f));
+                            txt.resizeTextMinSize = minMainFont;
+                            txt.resizeTextMaxSize = Mathf.Max(minMainFont + 4, Mathf.RoundToInt(cellH * 0.56f));
                         }
                         else
                         {
@@ -507,8 +601,8 @@ namespace MusicPlayer.Editor
                             mainTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
                             mainTxt.verticalOverflow = VerticalWrapMode.Truncate;
                             mainTxt.resizeTextForBestFit = true;
-                            mainTxt.resizeTextMinSize = 16;
-                            mainTxt.resizeTextMaxSize = Mathf.Max(20, Mathf.RoundToInt(cellH * 0.44f));
+                            mainTxt.resizeTextMinSize = minMainFont;
+                            mainTxt.resizeTextMaxSize = Mathf.Max(minMainFont + 2, Mathf.RoundToInt(cellH * 0.44f));
 
                             var subTxt = CreateText($"L_{idx}_T", new Vector2(xMin, yMin), new Vector2(xMax, splitY), new Vector2(padX, padY), new Vector2(-padX, -1f));
                             subTxt.text = line.translation;
@@ -518,8 +612,8 @@ namespace MusicPlayer.Editor
                             subTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
                             subTxt.verticalOverflow = VerticalWrapMode.Truncate;
                             subTxt.resizeTextForBestFit = true;
-                            subTxt.resizeTextMinSize = 14;
-                            subTxt.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(cellH * 0.32f));
+                            subTxt.resizeTextMinSize = minSubFont;
+                            subTxt.resizeTextMaxSize = Mathf.Max(minSubFont + 2, Mathf.RoundToInt(cellH * 0.32f));
                         }
                     }
                 }
@@ -562,7 +656,8 @@ namespace MusicPlayer.Editor
 
                 var prev = RenderTexture.active;
                 RenderTexture.active = rt;
-                var tex = new Texture2D(width, height, TextureFormat.RGBA32, false, false);
+                // Linear + mipChain=true so Unity builds crisp linear mipmaps before BC4 single-channel compression
+                var tex = new Texture2D(width, height, TextureFormat.RGBA32, true, true);
                 tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
 
                 var px = tex.GetPixels32();
@@ -575,7 +670,7 @@ namespace MusicPlayer.Editor
                         int idx = rowOff + x;
                         if (yBorder || x < 2 || x >= width - 2)
                         {
-                            px[idx] = new Color32(255, 255, 255, 0);
+                            px[idx] = new Color32(0, 0, 0, 255);
                             continue;
                         }
                         byte lum = px[idx].r;
@@ -590,11 +685,12 @@ namespace MusicPlayer.Editor
                         {
                             lum = 0;
                         }
-                        px[idx] = new Color32(255, 255, 255, lum);
+                        // Store coverage in Red channel for BC4 (and mirror to G/B for clean Editor previews)
+                        px[idx] = new Color32(lum, lum, lum, 255);
                     }
                 }
                 tex.SetPixels32(px);
-                tex.Apply();
+                tex.Apply(true, false);
 
                 _cam.targetTexture = null;
                 RenderTexture.active = prev;

@@ -1,0 +1,43 @@
+# Auto-detect text files and normalize line endings to LF in the repository
+* text=auto eol=lf
+
+# Unity C# scripts, Shaders, UI Toolkit, and project metadata
+*.cs text diff=csharp
+*.shader text
+*.cginc text
+*.hlsl text
+*.uss text
+*.uxml text
+*.asmdef text
+*.json text
+*.md text
+*.yml text
+*.yaml text
+*.txt text
+*.lrc text
+
+# Unity YAML serialized assets (keep LF, prevent noisy diffs)
+*.meta text eol=lf
+*.prefab text eol=lf
+*.mat text eol=lf
+*.anim text eol=lf
+*.controller text eol=lf
+*.asset text eol=lf
+*.unity text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.tga binary
+*.bmp binary
+*.psd binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.flac binary
+*.aiff binary
+*.fbx binary
+*.unitypackage binary
+*.zip binary

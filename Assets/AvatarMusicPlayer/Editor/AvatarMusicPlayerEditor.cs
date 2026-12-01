@@ -31,8 +31,10 @@ namespace MusicPlayer.Editor
             string dirtyStr = player.IsDirty ? "⚠ 有未构建更改（NDMF 构建时会自动同步）" : "✓ 已同步最新构建";
             string scrollInfo = player.MaxScrollOffset > 0 ? $"支持手指上下滑动（可滚 {player.MaxScrollOffset} 格）" : "单屏显示";
             long audioBytes = AudioCompressor.GetTotalBuildBytes(player.tracks);
-            string audioSizeStr = audioBytes > 0 ? $" | 音频体积：{AudioCompressor.FormatBytes(audioBytes)}" : "";
-            var summary = new Label($"曲目数：{player.tracks.Count} 首（{scrollInfo}）{audioSizeStr} | 同步参数：~30 bits\n状态：{dirtyStr}");
+            var texStats = AtlasTextureBaker.GetGeneratedTextureStats(player);
+            string audioSizeStr = audioBytes > 0 ? $" | 音频：{AudioCompressor.FormatBytes(audioBytes)}" : "";
+            string texSizeStr = texStats.totalVramBytes > 0 ? $" | 贴图显存：{AudioCompressor.FormatBytes(texStats.totalVramBytes)} ({texStats.lyricsWidth}px)" : "";
+            var summary = new Label($"曲目数：{player.tracks.Count} 首（{scrollInfo}）{audioSizeStr}{texSizeStr} | 同步参数：~30 bits\n状态：{dirtyStr}");
             summary.style.fontSize = 11;
             summary.style.color = player.IsDirty ? new Color(1f, 0.80f, 0.35f) : new Color(0.45f, 0.90f, 0.68f);
             summary.style.marginTop = 4;

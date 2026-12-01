@@ -69,10 +69,10 @@ Shader "AvatarMusicPlayer/Lyrics"
                 return o;
             }
 
-            float4 SampleLyricCell(int lineIdx, float2 cellUV, float slice)
+            float SampleLyricCell(int lineIdx, float2 cellUV, float slice)
             {
-                if (lineIdx < 0 || lineIdx >= (int)MAX_LINES) return float4(0, 0, 0, 0);
-                if (cellUV.x < 0.0 || cellUV.x > 1.0 || cellUV.y < 0.0 || cellUV.y > 1.0) return float4(0, 0, 0, 0);
+                if (lineIdx < 0 || lineIdx >= (int)MAX_LINES) return 0.0;
+                if (cellUV.x < 0.0 || cellUV.x > 1.0 || cellUV.y < 0.0 || cellUV.y > 1.0) return 0.0;
 
                 float colIdx = floor((float)lineIdx / ROWS);
                 float rowIdx = fmod((float)lineIdx, ROWS);
@@ -83,7 +83,7 @@ Shader "AvatarMusicPlayer/Lyrics"
 
                 float2 safeUV = lerp(float2(0.008, 0.04), float2(0.992, 0.96), cellUV);
                 float2 atlasUV = float2(uMin + safeUV.x / COLS, lerp(vMin, vMax, safeUV.y));
-                return UNITY_SAMPLE_TEX2DARRAY(_LyricsArray, float3(atlasUV, slice));
+                return UNITY_SAMPLE_TEX2DARRAY(_LyricsArray, float3(atlasUV, slice)).r;
             }
 
             fixed4 frag(v2f i) : SV_Target
@@ -141,8 +141,8 @@ Shader "AvatarMusicPlayer/Lyrics"
 
                     if (cellUV.x >= 0.0 && cellUV.x <= 1.0 && cellUV.y >= 0.0 && cellUV.y <= 1.0)
                     {
-                        float4 samp = SampleLyricCell(lineIdx, cellUV, slice);
-                        float lineAlpha = samp.a * lerp(0.42, 1.0, activeWeight);
+                        float sampAlpha = SampleLyricCell(lineIdx, cellUV, slice);
+                        float lineAlpha = sampAlpha * lerp(0.42, 1.0, activeWeight);
 
                         float3 inactiveCol = isLight ? float3(0.28, 0.32, 0.40) : float3(0.75, 0.80, 0.88);
                         float3 activeCol = isLight ? lerp(float3(0.05, 0.08, 0.14), accent, 0.32) : lerp(float3(1.0, 1.0, 1.0), accent, 0.22);

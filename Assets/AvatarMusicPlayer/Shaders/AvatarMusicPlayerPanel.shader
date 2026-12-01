@@ -257,17 +257,17 @@ Shader "AvatarMusicPlayer/Panel"
                     col = lerp(col, covSample + covRim, covMask);
                 }
 
-                // 3. Title & Artist header
+                // 3. Title & Artist header (BC4 single-channel Red alpha mask)
                 float2 titleMin = float2(0.455, 0.835);
                 float2 titleMax = float2(0.745, 0.960);
                 if (uv.x >= titleMin.x && uv.x <= titleMax.x && uv.y >= titleMin.y && uv.y <= titleMax.y)
                 {
                     float2 tUV = (uv - titleMin) / (titleMax - titleMin);
-                    float4 tSample = UNITY_SAMPLE_TEX2DARRAY(_TitleArray, float3(tUV, slice));
+                    float tAlpha = UNITY_SAMPLE_TEX2DARRAY(_TitleArray, float3(tUV, slice)).r;
                     float edgeClean = smoothstep(0.004, 0.016, tUV.x) * smoothstep(0.996, 0.984, tUV.x)
                                     * smoothstep(0.01, 0.03, tUV.y) * smoothstep(0.99, 0.97, tUV.y);
-                    float3 textCol = isLight ? lerp(float3(0.1, 0.12, 0.16), tSample.rgb * 0.25, 0.2) : tSample.rgb;
-                    col = lerp(col, textCol, tSample.a * edgeClean);
+                    float3 textCol = isLight ? float3(0.10, 0.12, 0.16) : float3(1.0, 1.0, 1.0);
+                    col = lerp(col, textCol, tAlpha * edgeClean);
                 }
 
                 // 4. Animated Audio Equalizer Visualizer

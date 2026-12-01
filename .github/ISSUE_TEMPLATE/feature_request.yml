@@ -1,0 +1,17 @@
+name: 功能建议
+description: 提出新功能想法、交互优化或视觉风格建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 你希望新增或改进什么功能？
+      placeholder: 清晰描述你想要的效果与使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 补充说明或参考图（可选）
+      placeholder: 如有参考图或交互细节可贴在这里

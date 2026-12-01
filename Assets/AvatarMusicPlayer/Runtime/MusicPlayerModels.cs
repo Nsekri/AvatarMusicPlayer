@@ -111,7 +111,7 @@ namespace MusicPlayer
 
         [Header("Atlas Quality")]
         public int coverResolution = 512;
-        public int lyricsAtlasSize = 2048;
+        public int lyricsAtlasSize = 1024; // 1024 = 轻量推荐 (BC4 ~0.67MB/曲), 2048 = 超清 (BC4 ~2.67MB/曲)
         public string preferredFontName = "Microsoft YaHei UI";
     }
 
