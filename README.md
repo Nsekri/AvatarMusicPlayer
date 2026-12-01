@@ -10,6 +10,10 @@
 
 ## 效果预览
 
+| 模型实景悬浮效果（封面自动取色毛玻璃） | Unity「音乐导入工具」编辑器界面 |
+| :---: | :---: |
+| ![模型实景悬浮效果](docs/images/preview-in-scene.jpg) | ![音乐导入工具界面](docs/images/preview-editor-tool.jpg) |
+
 | 深色毛玻璃 · 同步双语歌词 (`DarkGlass`) | 手指上下滑动歌单 + 发光滚动条 |
 | :---: | :---: |
 | ![DarkGlass 同步双语歌词](docs/images/preview-lyrics-dark.png) | ![手指上下滑动歌曲列表](docs/images/preview-playlist.png) |
