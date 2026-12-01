@@ -1,0 +1,335 @@
+.mp-root {
+    flex-grow: 1;
+    background-color: #161820;
+    color: #E8ECF4;
+    padding: 10px;
+}
+
+.mp-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #1F222E;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: #2E3448;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+}
+
+.mp-title-group {
+    flex-direction: column;
+}
+
+.mp-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+}
+
+.mp-subtitle {
+    font-size: 11px;
+    color: #8E98B2;
+    margin-top: 2px;
+}
+
+.mp-toolbar {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mp-btn {
+    height: 28px;
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-left: 6px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: #363E54;
+    background-color: #262B3A;
+    color: #E8ECF4;
+    font-size: 12px;
+}
+
+.mp-btn:hover {
+    background-color: #32394D;
+    border-color: #4D5978;
+}
+
+.mp-btn-primary {
+    background-color: #2D7FF9;
+    border-color: #4A94FF;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+}
+
+.mp-btn-primary:hover {
+    background-color: #3E8CFF;
+}
+
+.mp-btn-success {
+    background-color: #1E8A64;
+    border-color: #2AA97C;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+}
+
+.mp-btn-success:hover {
+    background-color: #25A175;
+}
+
+.mp-btn-danger {
+    background-color: #5C252E;
+    border-color: #853543;
+    color: #FFD6DC;
+}
+
+.mp-btn-danger:hover {
+    background-color: #78303C;
+}
+
+.mp-dropzone {
+    min-height: 66px;
+    background-color: #1B1F2C;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: #36415E;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    margin-bottom: 10px;
+}
+
+.mp-dropzone-active {
+    background-color: #1F304D;
+    border-color: #4A94FF;
+}
+
+.mp-dropzone-title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #B8C8E8;
+}
+
+.mp-dropzone-hint {
+    font-size: 11px;
+    color: #7C87A4;
+    margin-top: 3px;
+}
+
+.mp-body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.mp-left-pane {
+    width: 320px;
+    min-width: 260px;
+    background-color: #1C1F2B;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: #2C3144;
+    padding: 8px;
+    margin-right: 10px;
+}
+
+.mp-right-pane {
+    flex-grow: 1;
+    background-color: #1C1F2B;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: #2C3144;
+    padding: 12px;
+}
+
+.mp-section-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: #2B3142;
+}
+
+.mp-section-title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+}
+
+.mp-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 9px;
+    background-color: #2A334A;
+    color: #8FC2FF;
+}
+
+.mp-track-card {
+    flex-direction: row;
+    align-items: center;
+    background-color: #222636;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: #2E3449;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+}
+
+.mp-track-card:hover {
+    background-color: #292F42;
+}
+
+.mp-track-card-selected {
+    background-color: #253452;
+    border-color: #4A94FF;
+}
+
+.mp-track-cover {
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    margin-right: 8px;
+    background-color: #141720;
+    border-width: 1px;
+    border-color: #363E54;
+    flex-shrink: 0;
+}
+
+.mp-cover-drop-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    background-color: #212534;
+    border-width: 1px;
+    border-color: #2F364B;
+}
+
+.mp-cover-dropzone {
+    width: 104px;
+    height: 104px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: #3E4B6E;
+    background-color: #141722;
+    margin-right: 12px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.mp-cover-dropzone:hover {
+    border-color: #5D9EFF;
+}
+
+.mp-cover-drop-active {
+    border-color: #4A94FF;
+    background-color: #1E3252;
+}
+
+.mp-cover-preview-img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.mp-cover-placeholder {
+    font-size: 10px;
+    color: #8E9BB8;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    padding: 6px;
+}
+
+.mp-track-info {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.mp-track-name {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #F2F5FA;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mp-track-artist {
+    font-size: 11px;
+    color: #8E98B2;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mp-track-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.mp-mini-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin-left: 3px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: #39425B;
+    background-color: #2B3144;
+    color: #DCE4F5;
+    font-size: 11px;
+}
+
+.mp-mini-btn:hover {
+    background-color: #3C455E;
+}
+
+.mp-tabs {
+    flex-direction: row;
+    margin-bottom: 10px;
+}
+
+.mp-tab {
+    height: 28px;
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-right: 6px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: #30374C;
+    background-color: #232736;
+    color: #9AA5C2;
+}
+
+.mp-tab-active {
+    background-color: #2D7FF9;
+    border-color: #4A94FF;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+}
+
+.mp-lrc-box {
+    min-height: 120px;
+    max-height: 200px;
+}
+
+.mp-status-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: #1D212E;
+    border-width: 1px;
+    border-color: #2B3142;
+    font-size: 11px;
+    color: #98A4C0;
+}

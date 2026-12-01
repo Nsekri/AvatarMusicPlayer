@@ -1,0 +1,27 @@
+# User-imported copyrighted audio, lyrics & covers
+Assets/AvatarMusicPlayer/ImportedMusic/*
+!Assets/AvatarMusicPlayer/ImportedMusic/.gitkeep
+
+# Auto-generated large YAML Texture2DArray atlases (rebuilt automatically by MusicPlayerBuilder / NDMF)
+Assets/AvatarMusicPlayer/Generated/Textures/*.asset
+Assets/AvatarMusicPlayer/Generated/Textures/*.asset.meta
+
+# Temporary & OS files
+.Temp/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Unity local cache (if opened directly)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+*.user
